@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zimbabwe Job Finder - Find Jobs in Zimbabwe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .job-card:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .modal { display: none; }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-blue-700 text-white p-4 shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center">
+                <i class="fas fa-briefcase mr-2"></i> ZimJob Finder
+            </h1>
+            <div class="text-sm hidden md:block">Latest Jobs in Zimbabwe</div>
+        </div>
+    </nav>
+
+    <!-- Support Banner -->
+    <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-4">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-headset"></i>
+                <span class="font-medium">Need Support?</span>
+            </div>
+            <div class="flex flex-col md:flex-row gap-4 items-center">
+                <div class="flex flex-col items-end">
+                    <span class="text-xs uppercase font-bold text-blue-200">Official Support</span>
+                    <a href="https://wa.me/263774399501" target="_blank" class="flex items-center gap-2 bg-white text-green-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition">
+                        <i class="fab fa-whatsapp"></i> WhatsApp: +263 77 439 9501
+                    </a>
+                </div>
+                <div class="flex flex-col items-end border-l border-blue-400 pl-4 ml-4 hidden md:flex">
+                    <span class="text-xs uppercase font-bold text-blue-200">Developer</span>
+                    <span class="text-sm font-medium">SMITHLEO</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white border-b p-8">
+        <div class="container mx-auto max-w-4xl">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Find Your Dream Job in Zimbabwe</h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search by job title, company or location..." 
+                        class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                </div>
+                <select id="sourceFilter" class="p-2 border rounded-lg outline-none">
+                    <option value="all">All Sources</option>
+                    <option value="VacancyMail">VacancyMail</option>
+                    <option value="iHarare Jobs">iHarare Jobs</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-8 px-4 max-w-6xl">
+        <div id="jobStats" class="mb-6 text-gray-600 font-medium text-lg"></div>
+        <div id="jobList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 mt-12">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4"><i class="fas fa-briefcase mr-2"></i>About ZimJob Finder</h3>
+                    <p class="text-gray-400">Your one-stop platform for finding the latest job opportunities across Zimbabwe.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4"><i class="fas fa-headset mr-2"></i>Support & Development</h3>
+                    <p class="text-gray-400 mb-2">Contact: <strong>SMITHLEO</strong></p>
+                    <a href="https://wa.me/263786536590" class="text-green-400 hover:text-green-300 flex items-center gap-2">
+                        <i class="fab fa-whatsapp"></i> +263 78 653 6590 (WhatsApp)
+                    </a>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4"><i class="fas fa-database mr-2"></i>Data Sources</h3>
+                    <ul class="text-gray-400 space-y-2">
+                        <li>• VacancyMail</li>
+                        <li>• iHarare Jobs</li>
+                        <li>• More sources coming soon</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8 text-center text-gray-400">
+                <p>&copy; 2026 Zimbabwe Job Finder. All rights reserved.</p>
+                <p class="text-sm mt-2">Last Updated: May 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Job Details Modal -->
+    <div id="jobModal" class="modal fixed inset-0 bg-black bg-opacity-50 z-50 items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="sticky top-0 bg-blue-700 text-white p-6 flex justify-between items-center">
+                <h2 id="modalTitle" class="text-2xl font-bold"></h2>
+                <button onclick="closeModal()" class="text-2xl hover:text-gray-200">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-8">
+                <div class="mb-6">
+                    <h3 class="text-sm font-semibold text-gray-500 mb-2">COMPANY</h3>
+                    <p id="modalCompany" class="text-xl font-bold text-blue-600"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-2">LOCATION</h3>
+                        <p id="modalLocation" class="text-lg text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt text-red-500"></i>
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-2">JOB TYPE</h3>
+                        <p id="modalType" class="text-lg text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-briefcase text-green-500"></i>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-2">EXPIRY DATE</h3>
+                        <p id="modalExpires" class="text-lg text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-calendar-alt text-orange-500"></i>
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-2">SOURCE</h3>
+                        <p id="modalSource" class="text-lg text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-link text-purple-500"></i>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-t pt-6 mt-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">How to Apply</h3>
+                    <p class="text-gray-600 mb-4">Interested in this position? Contact the respective job portal for application instructions.</p>
+                    <div id="contactButtons" class="flex flex-col gap-4">
+                        <!-- Buttons will be dynamically updated based on source -->
+                        <div class="flex gap-4">
+                            <a id="whatsappLink" href="#" target="_blank" class="flex-1 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-medium flex items-center justify-center gap-2">
+                                <i class="fab fa-whatsapp"></i> WhatsApp
+                            </a>
+                            <a id="emailLink" href="#" class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-medium flex items-center justify-center gap-2">
+                                <i class="fas fa-envelope"></i> Email
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
+                    <p class="text-sm text-blue-800">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <strong>SMITHLEO</strong> - Development & Support<br>
+                        <i class="fab fa-whatsapp mr-2 text-green-600"></i> +263 78 653 6590
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const jobs = [
+  {
+    "title": "Sales and Marketing Officer",
+    "company": "N/A",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 25, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Assistant Loans Officer",
+    "company": "N/A",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 16, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Loans Officer",
+    "company": "N/A",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 12, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Electrician",
+    "company": "N/A",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 20, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Accounts Clerk",
+    "company": "N/A",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 12, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Marketing Officers",
+    "company": "Sanchen Enterprises",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 13, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Data Analyst",
+    "company": "Ganthorpe Enterprises Pvt Ltd",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 11, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "English Teacher upto A level",
+    "company": "Borrowdale Academy",
+    "location": "Borrowdale, Harare",
+    "type": "Full Time",
+    "expires": "May 15, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Farm Manager",
+    "company": "N/A",
+    "location": "Midlands",
+    "type": "Full Time",
+    "expires": "May 11, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Sales and Marketing Person",
+    "company": "LACC ENTERPRISES",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "June 5, 2026",
+    "source": "VacancyMail"
+  },
+  {
+    "title": "Intensive Care Nurse",
+    "company": "Celeste Medical Hub",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "June 6, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Operating Theatre Nurse",
+    "company": "Celeste Medical Hub",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "June 6, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Brand Designer",
+    "company": "SME Association of Zimbabwe",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 15, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "QUALITY ASSURANCE OFFICER",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 11, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "AUDIT CLERK",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 8, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "AQUACULTURE MANAGER",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 8, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "LECTURER - MSC PROJECT MANAGEMENT",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 17, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "LECTURER - BSC INFORMATION & KNOWLEDGE MANAGEMENT",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 17, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "TEACHING ASSISTANT",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 20, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "LABORATORY TECHNICIAN",
+    "company": "Bindura University of Science Education",
+    "location": "Bindura",
+    "type": "Full Time",
+    "expires": "May 20, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Programme Support Officer - Finance",
+    "company": "CAFOD - Catholic international development charity",
+    "location": "Southern Africa",
+    "type": "Full Time",
+    "expires": "May 15, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Midwife - Registered General Nurse",
+    "company": "Celeste Medical Hub",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "June 5, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Loss Control Manager",
+    "company": "Midlands State University",
+    "location": "Gweru",
+    "type": "Full Time",
+    "expires": "May 15, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "PRODUCTION MANAGER - CLOTHING UNIT",
+    "company": "Midlands State University",
+    "location": "Gweru",
+    "type": "Full Time",
+    "expires": "May 11, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Lecturer - Supply Chain & Insurance",
+    "company": "Midlands State University",
+    "location": "Gweru",
+    "type": "Full Time",
+    "expires": "May 18, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Nurse in Charge - Health Services",
+    "company": "Midlands State University",
+    "location": "Gweru",
+    "type": "Full Time",
+    "expires": "May 9, 2026",
+    "source": "iHarare Jobs"
+  },
+  {
+    "title": "Data Capture Clerk",
+    "company": "Midlands State University",
+    "location": "Harare",
+    "type": "Full Time",
+    "expires": "May 9, 2026",
+    "source": "iHarare Jobs"
+  }
+];
+
+        function renderJobs(filteredJobs) {
+            const jobList = document.getElementById('jobList');
+            const jobStats = document.getElementById('jobStats');
+            
+            if (filteredJobs.length === 0) {
+                jobStats.textContent = 'No jobs found. Try adjusting your search.';
+                jobList.innerHTML = '<div class="col-span-full text-center py-12"><i class="fas fa-search text-4xl text-gray-300 mb-4"></i><p class="text-gray-500">No matching jobs found</p></div>';
+                return;
+            }
+            
+            jobStats.textContent = `Showing ${filteredJobs.length} job${filteredJobs.length !== 1 ? 's' : ''}`;
+            
+            jobList.innerHTML = filteredJobs.map((job, index) => `
+                <div class="job-card bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-lg">
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-bold px-2 py-1 rounded bg-blue-100 text-blue-700 uppercase">${job.source}</span>
+                            <span class="text-xs text-gray-500"><i class="far fa-calendar-alt mr-1"></i>${job.expires}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2">${job.title}</h3>
+                        <p class="text-blue-600 font-medium mb-3 text-sm">${job.company !== 'N/A' ? job.company : 'Company Not Specified'}</p>
+                        <div class="flex items-center text-gray-600 text-sm mb-2">
+                            <i class="fas fa-map-marker-alt w-4 mr-2 text-red-500"></i> ${job.location}
+                        </div>
+                        ${job.type !== 'N/A' ? `
+                        <div class="flex items-center text-gray-600 text-sm">
+                            <i class="fas fa-clock w-4 mr-2 text-green-500"></i> ${job.type}
+                        </div>` : ''}
+                    </div>
+                    <button onclick="openModal(${index})" class="mt-6 w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-medium">
+                        View Details
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openModal(index) {
+            const job = jobs[index];
+            document.getElementById('modalTitle').textContent = job.title;
+            document.getElementById('modalCompany').textContent = job.company !== 'N/A' ? job.company : 'Company Not Specified';
+            document.getElementById('modalLocation').innerHTML = `<i class="fas fa-map-marker-alt text-red-500"></i> ${job.location}`;
+            document.getElementById('modalType').innerHTML = `<i class="fas fa-briefcase text-green-500"></i> ${job.type !== 'N/A' ? job.type : 'Not Specified'}`;
+            document.getElementById('modalExpires').innerHTML = `<i class="fas fa-calendar-alt text-orange-500"></i> ${job.expires}`;
+            document.getElementById('modalSource').innerHTML = `<i class="fas fa-link text-purple-500"></i> ${job.source}`;
+            
+            // Update contact links based on source
+            const waLink = document.getElementById('whatsappLink');
+            const mailLink = document.getElementById('emailLink');
+            
+            if (job.source === 'VacancyMail') {
+                waLink.href = 'https://wa.me/263774399501';
+                mailLink.href = 'mailto:admin@vacancymail.com';
+            } else if (job.source === 'iHarare Jobs') {
+                waLink.href = 'https://wa.me/263719553310';
+                mailLink.href = 'mailto:ihararejobs@iharare.com';
+            } else {
+                // Default to developer support if source unknown
+                waLink.href = 'https://wa.me/263786536590';
+                mailLink.href = 'mailto:support@zimjobfinder.com';
+            }
+            
+            document.getElementById('jobModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('jobModal').classList.remove('active');
+        }
+
+        function filterJobs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sourceTerm = document.getElementById('sourceFilter').value;
+            
+            const filtered = jobs.filter(job => {
+                const matchesSearch = job.title.toLowerCase().includes(searchTerm) || 
+                                    job.company.toLowerCase().includes(searchTerm) || 
+                                    job.location.toLowerCase().includes(searchTerm);
+                const matchesSource = sourceTerm === 'all' || job.source === sourceTerm;
+                return matchesSearch && matchesSource;
+            });
+            
+            renderJobs(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterJobs);
+        document.getElementById('sourceFilter').addEventListener('change', filterJobs);
+        
+        // Close modal when clicking outside
+        document.getElementById('jobModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Initial render
+        renderJobs(jobs);
+    </script>
+</body>
+</html>
